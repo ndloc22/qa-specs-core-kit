@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_Booking">
+  <bpmn:process id="CourtBookingProcess" name="CourtBookingApprovalProcess" isExecutable="true">
+    <bpmn:laneSet>
+      <bpmn:lane id="Lane_Member" name="MEMBER" />
+      <bpmn:lane id="Lane_Treasurer" name="TREASURER" />
+    </bpmn:laneSet>
+    <bpmn:userTask id="Task_BookCourt" name="Chọn cụm sân và đặt cọc"
+                   camunda:formKey="CourtBookingCalendar"
+                   camunda:assignee="MEMBER" />
+    <bpmn:serviceTask id="Task_CheckConflict" name="Kiểm tra trùng lịch sân"
+                      camunda:assignee="SYSTEM" />
+    <bpmn:userTask id="Task_RefundDeposit" name="Hoàn tiền cọc khi mưa"
+                   camunda:formKey="CourtDepositRefundModal"
+                   camunda:assignee="TREASURER" />
+    <bpmn:sequenceFlow id="Flow_Peak" name="Giờ cao điểm 17h-21h?" sourceRef="Task_BookCourt" targetRef="Task_CheckConflict">
+      <bpmn:conditionExpression>in.startHour &gt;= 17 &amp;&amp; in.startHour &lt;= 21</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+  </bpmn:process>
+</bpmn:definitions>

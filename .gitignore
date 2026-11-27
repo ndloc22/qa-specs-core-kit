@@ -1,0 +1,4 @@
+node_modules/
+qa-specs.config.json
+docs/specs/codebase/
+.tmp/
