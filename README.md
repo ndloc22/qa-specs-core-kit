@@ -33,18 +33,18 @@ Tùy cấu trúc dự án, chọn **1 trong 3 cách** dưới đây tại thư m
 
 - **Cách A — Dự án đã có `package.json` (Playwright, React, Angular, Node...):**
   ```bash
-  npm install -D git+<URL-GIT-REPO-NAY>/qa-specs-core-kit.git
+  npm install -D git+https://github.com/ndloc22/qa-specs-core-kit.git
   npx qa-specs init
   ```
 - **Cách B — Dự án thuần Java / Spring Boot / Axon Ivy (chưa có `package.json`):**
   Chạy trực tiếp qua `npx` mà không cần tạo dự án Node mới:
   ```bash
-  npx --yes git+<URL-GIT-REPO-NAY>/qa-specs-core-kit.git init
+  npx --yes git+https://github.com/ndloc22/qa-specs-core-kit.git init
   ```
   *(Hoặc tạo 1 thư mục con riêng ví dụ `qa-e2e/`, vào đó `npm init -y` rồi cài theo Cách A.)*
 - **Cách C — Cài từ thư mục clone sẵn trên máy (nếu mạng nội bộ chặn Git trực tiếp):**
   ```bash
-  git clone <URL-GIT-REPO-NAY>/qa-specs-core-kit.git ../qa-specs-core-kit
+  git clone https://github.com/ndloc22/qa-specs-core-kit.git ../qa-specs-core-kit
   npm install -D ../qa-specs-core-kit
   npx qa-specs init
   ```
@@ -99,7 +99,7 @@ Chạy lệnh sau tại gốc dự án:
 ```bash
 npm run specs:generate
 # Hoặc nếu không dùng package.json:
-npx --yes git+<URL-GIT-REPO-NAY>/qa-specs-core-kit.git generate
+npx --yes git+https://github.com/ndloc22/qa-specs-core-kit.git generate
 ```
 
 Tool chạy trên CPU (`~100 ms`) và sinh toàn bộ tri thức vào **`docs/specs/codebase/`**:
