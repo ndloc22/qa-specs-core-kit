@@ -92,7 +92,7 @@ Mở file `.github/instructions/run-playwright-code.instructions.md`, kéo xuố
 
 ---
 
-### Bước 4: Sinh bộ OpenSpecs YAML (`0` Token)
+### Bước 4: Sinh bộ Specs YAML (`0` Token)
 
 Chạy lệnh sau tại gốc dự án:
 

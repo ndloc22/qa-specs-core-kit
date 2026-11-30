@@ -10,7 +10,7 @@ description: "Playwright AI Testing Guardrails Template — Điền phần [PROJ
 2. **Không tự script qua SSO bên ngoài:** Nếu thấy chuyển về trang Login/SSO, dừng lại hoặc đăng nhập chuẩn trước khi tiếp tục.
 3. **Cấm chụp full-page accessibility snapshot / base64 screenshot ở mọi bước:** Chỉ khẳng định bằng locator cụ thể (`expect(locator).toBeVisible()`).
 4. **Dọn sạch dữ liệu sau khi test (`afterEach`/`beforeEach`)** để tránh làm bẩn môi trường dev/staging chung.
-5. **Ground Selector bằng Sharded OpenSpecs (`qa-specs generate`):**
+5. **Ground Selector bằng Sharded Specs (`qa-specs generate`):**
    - **Bước 1:** Tra từ khóa trong `docs/specs/codebase/ui_components.index.yaml` (`keywordMap`).
    - **Bước 2:** Chỉ mở duy nhất `docs/specs/codebase/ui/<DialogName>.yaml` (~1–2 KB). **Cấm đọc** `ui_components.yaml` tổng hoặc quét raw `src/`!
    - **Bước 3:** Kiểm tra `backend_api_rules.yaml` (`@PreAuthorize`, `@Min`, `@Pattern`) và `state_machine.yaml` (Role / Transitions) trước khi test Negative & Role Boundary.

@@ -1,7 +1,7 @@
 {
   "name": "qa-specs-core-kit",
   "version": "1.0.0",
-  "description": "Zero-token OpenSpecs extractor & Playwright Guardrails kit (auto-detects HTML/XHTML, React TSX, Java Spring, BPMN XML & JSON workflows).",
+  "description": "Zero-token Specs YAML extractor & Playwright Guardrails kit (auto-detects HTML/XHTML, React TSX, Java Spring, BPMN XML & JSON workflows).",
   "bin": {
     "qa-specs": "./bin/cli.js"
   },
@@ -11,7 +11,7 @@
   "keywords": [
     "playwright",
     "ai-testing",
-    "openspecs",
+    "specs",
     "bpmn",
     "yaml-sharding"
   ],
