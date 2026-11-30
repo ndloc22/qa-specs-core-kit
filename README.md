@@ -1,66 +1,68 @@
-# qa-specs-core-kit — Hướng Dẫn Tích Hợp AI Testing Grounding Cho Mọi Dự Án
+# qa-specs-core-kit — AI Testing Grounding Integration Guide for Any Project
 
-> **Mục tiêu:** Giải quyết triệt để lỗi AI Agent viết & chạy Playwright hay bị đoán mò selector, vướng bẫy iFrame/AJAX/Auth, và đốt hàng chục nghìn token vì đọc source code thô.  
-> **Nguyên lý:** Chạy local (`0` AI tokens, `~100 ms` CPU) để bóc mã nguồn thành **YAML Shards siêu nhỏ (~1–2 KB/màn hình)** + **Inverted Keyword Index** + **Khung 12 Guardrails** hướng dẫn AI chạy trúng đích ngay lần đầu.
+> 🌐 **Language:** **English (Default)** | [Tiếng Việt](README.vi.md)
+
+> **Objective:** Eliminate the common failure modes where AI agents writing or running Playwright tests guess selectors, fall into iFrame/AJAX/Auth traps, and burn tens of thousands of tokens reading raw source code.  
+> **Core Principle:** Run locally (`0` AI tokens, `~100 ms` CPU) to extract source code into **tiny YAML Shards (~1–2 KB/screen)** + an **Inverted Keyword Index** + **Core & App-Specific Guardrails** so AI agents hit the right selectors on the first run.
 
 ---
 
-## 1. Hệ thống hỗ trợ sẵn những công nghệ nào?
+## 1. Built-in Technology & Format Support
 
-Bạn **không cần cài thêm plugin hay viết parser** nếu dự án dùng các định dạng phổ biến sau (tool tự quét theo đuôi file):
+You **do not need extra plugins or custom parsers** if your project uses any of the standard formats below (the tool auto-detects files by extension):
 
-| Tầng ứng dụng | Định dạng hỗ trợ sẵn | Dữ liệu được trích xuất tự động |
+| Application Layer | Built-in Formats | Automatically Extracted Metadata |
 | :--- | :--- | :--- |
-| **Giao diện (UI)** | `.html`, `.xhtml` (HTML thuần, PrimeFaces, JSF, Thymeleaf) | `id`, `data-testid`, `widgetVar`, `data-ui-type`, `data-binding`, `action`, `required` (lookahead `350` ký tự phát hiện `field-error` / `<p:message>`) |
+| **UI Templates** | `.html`, `.xhtml` (Plain HTML, PrimeFaces, JSF, Thymeleaf) | `id`, `data-testid`, `widgetVar`, `data-ui-type`, `data-binding`, `action`, `required` (`350`-char lookahead for `field-error` / `<p:message>`) |
 | **React / SPA** | `.tsx`, `.jsx` | `data-testid`, `id`, `name`, `aria-label`, `placeholder`, `required`, button/submit actions |
-| **Backend Rules** | `.java` (Spring / Jakarta Validation) | API endpoints (`@RequestMapping`, `@Get/@Post/@Put/@Delete`), phân quyền (`@PreAuthorize`), validate field (`@NotBlank`, `@Min`, `@Max`, `@Pattern`, `@Size`), và `enum` |
-| **Workflow / Process** | `.bpmn` (BPMN 2.0 XML cho Axon Ivy / Camunda), `.workflow.json`, `.flow.dsl` | Tên process, danh sách `UserTask`/`ServiceTask`, dialog liên kết (`formKey`/`dialog`), vai trò (`lane`/`assignee`), điều kiện rẽ nhánh (`sequenceFlow`) |
-| **Đa ngôn ngữ (i18n)** | `messages_*.json` | Tự giải mã khóa i18n thành nhãn tiếng Việt/Anh dễ tra trong từ khóa |
+| **Backend Rules** | `.java` (Spring / Jakarta Validation) | API endpoints (`@RequestMapping`, `@Get/@Post/@Put/@Delete`), authorization (`@PreAuthorize`), field validation (`@NotBlank`, `@Min`, `@Max`, `@Pattern`, `@Size`), and `enum` definitions |
+| **Workflow / Process** | `.bpmn` (BPMN 2.0 XML for Axon Ivy / Camunda), `.workflow.json`, `.flow.dsl` | Process name, `UserTask`/`ServiceTask` lists, linked dialogs (`formKey`/`dialog`), roles (`lane`/`assignee`), branching conditions (`sequenceFlow`) |
+| **Localization (i18n)** | `messages_*.json` | Automatically resolves i18n keys into human-readable labels for ASCII keyword indexing (supports accented multilingual text) |
 
 ---
 
-## 2. Hướng Dẫn Tích Hợp Cho Team Mới (5 Bước · ~5 Phút)
+## 2. Team Integration Guide (5 Steps · ~5 Minutes)
 
-### Yêu cầu chuẩn bị
-- Máy cài sẵn **Node.js `>= 18`** (kiểm tra bằng `node -v`).
-- Có **Git URL** trỏ tới repo `qa-specs-core-kit` này.
+### Prerequisites
+- **Node.js `>= 18`** installed (verify with `node -v`).
+- Access to the **Git URL** of this `qa-specs-core-kit` repository.
 
 ---
 
-### Bước 1: Cài đặt vào dự án của Team bạn
+### Step 1: Install into Your Team's Project
 
-Tùy cấu trúc dự án, chọn **1 trong 3 cách** dưới đây tại thư mục gốc dự án của team:
+Depending on your project setup, run **one of the 3 options** below from your project root:
 
-- **Cách A — Dự án đã có `package.json` (Playwright, React, Angular, Node...):**
+- **Option A — Project already has `package.json` (Playwright, React, Angular, Node...):**
   ```bash
   npm install -D git+https://github.com/ndloc22/qa-specs-core-kit.git
   npx qa-specs init
   ```
-- **Cách B — Dự án thuần Java / Spring Boot / Axon Ivy (chưa có `package.json`):**
-  Chạy trực tiếp qua `npx` mà không cần tạo dự án Node mới:
+- **Option B — Standalone Java / Spring Boot / Axon Ivy project (no `package.json`):**
+  Run directly via `npx` without creating a Node project:
   ```bash
   npx --yes git+https://github.com/ndloc22/qa-specs-core-kit.git init
   ```
-  *(Hoặc tạo 1 thư mục con riêng ví dụ `qa-e2e/`, vào đó `npm init -y` rồi cài theo Cách A.)*
-- **Cách C — Cài từ thư mục clone sẵn trên máy (nếu mạng nội bộ chặn Git trực tiếp):**
+  *(Or create a dedicated subfolder like `qa-e2e/`, run `npm init -y` inside it, and follow Option A.)*
+- **Option C — Install from a local clone (if your corporate network restricts direct Git installs):**
   ```bash
   git clone https://github.com/ndloc22/qa-specs-core-kit.git ../qa-specs-core-kit
   npm install -D ../qa-specs-core-kit
   npx qa-specs init
   ```
 
-> **Kết quả sau lệnh `qa-specs init`:**  
-> Tool tự động dò tìm code UI, Java, BPMN/Workflow trong repo bạn và tạo sẵn:
-> 1. `qa-specs.config.json` — file cấu hình thư mục cần quét.
-> 2. `.github/instructions/run-playwright-code.instructions.md` — bộ luật hướng dẫn AI Agent.
-> 3. `tests/helpers/specs-helper.js` — hàm `resolveShardByKeywords()` để dùng trong test Playwright.
-> 4. Tự thêm `"specs:generate": "qa-specs generate"` vào `package.json` (nếu có).
+> **What `qa-specs init` creates automatically:**  
+> The CLI scans your repo for UI, Java, and BPMN/Workflow files and generates:
+> 1. `qa-specs.config.json` — directory configuration for scanners.
+> 2. `.github/instructions/run-playwright-code.instructions.md` — operational guardrails for AI agents.
+> 3. `tests/helpers/specs-helper.js` — `resolveShardByKeywords()` runtime helper for Playwright tests.
+> 4. Adds `"specs:generate": "qa-specs generate"` to `package.json` (when present).
 
 ---
 
-### Bước 2: Kiểm tra lại `qa-specs.config.json` (Mất 30 giây)
+### Step 2: Review `qa-specs.config.json` (30 Seconds)
 
-Mở file `qa-specs.config.json` vừa sinh ra. Nếu dự án có thư mục đặc thù chưa được liệt kê đúng, sửa đường dẫn tương đối trong các mảng sau:
+Open the generated `qa-specs.config.json`. If your project uses non-standard directories that were not auto-detected, update the relative paths in these arrays:
 
 ```json
 {
@@ -74,116 +76,116 @@ Mở file `qa-specs.config.json` vừa sinh ra. Nếu dự án có thư mục đ
 }
 ```
 
-**Tham khảo cấu hình nhanh cho các stack phổ biến:**
-- **Dự án Axon Ivy / PrimeFaces:** đặt `"uiDirs": ["src_hd"]`, `"backendDirs": ["src"]`, `"workflowDirs": ["processes"]`.
-- **Dự án Monorepo (React Frontend + Spring Backend):** đặt `"uiDirs": ["frontend/src"]`, `"backendDirs": ["backend/src/main"]`, `"enableReactScanner": true`.
-- **Nếu dự án không dùng React:** giữ `"enableReactScanner": false` để tránh quét thừa file JS/TS phụ.
+**Quick presets for common stacks:**
+- **Axon Ivy / PrimeFaces:** set `"uiDirs": ["src_hd"]`, `"backendDirs": ["src"]`, `"workflowDirs": ["processes"]`.
+- **Monorepo (React Frontend + Spring Backend):** set `"uiDirs": ["frontend/src"]`, `"backendDirs": ["backend/src/main"]`, `"enableReactScanner": true`.
+- **Non-React projects:** keep `"enableReactScanner": false` to avoid scanning unrelated JS/TS files.
 
 ---
 
-### Bước 3: Điền 4 thông tin "bẫy thực tế" của App vào Guardrails
+### Step 3: Fill In the 4 App-Specific Trap Guardrails
 
-Mở file `.github/instructions/run-playwright-code.instructions.md`, kéo xuống mục **`App-Specific Guardrails`** và thay 4 chỗ `[ĐIỀN THEO DỰ ÁN]` cho khớp với web của team bạn:
+Open `.github/instructions/run-playwright-code.instructions.md`, scroll to **`App-Specific Guardrails`**, and replace the 4 `[FILL IN ...]` placeholders to match your application:
 
-1. **Login / Portal URL:** Ví dụ `http://localhost:8080/portal` hoặc URL QA environment.
-2. **Nested iFrame (nếu app dùng iFrame):** Ghi tên iFrame menu/workspace (vd `iframe[name="MenuFrame"]`), hoặc ghi `"Không dùng iFrame"`.
-3. **Cơ chế chờ Async AJAX / Loading:** Ghi selector spinner hoặc JS hook (vd `#ajaxLoadingOverlay` trạng thái `hidden`, hoặc `PrimeFaces.ajax.Queue.isEmpty()`, hoặc `waitForResponse`).
-4. **Bẫy `beforeunload` / Confirm dialog:** Ghi rõ có cần gán `window.onbeforeunload = null` trước khi chuyển màn hình hay không.
+1. **Login / Portal URL:** e.g., `http://localhost:8080/portal` or your QA environment URL.
+2. **Nested iFrame (if your app uses iFrames):** Specify the menu/workspace iFrame selector (e.g., `iframe[name="MenuFrame"]`), or write `"No iFrame used"`.
+3. **Async AJAX / Loading Wait Strategy:** Specify the spinner selector or JS hook (e.g., `#ajaxLoadingOverlay` state `hidden`, `PrimeFaces.ajax.Queue.isEmpty()`, or `waitForResponse`).
+4. **`beforeunload` / Leave-Page Confirm Dialog:** State whether `window.onbeforeunload = null` is needed before navigating away.
 
 ---
 
-### Bước 4: Sinh bộ Specs YAML (`0` Token)
+### Step 4: Generate Sharded Specs YAML (`0` Tokens)
 
-Chạy lệnh sau tại gốc dự án:
+Run the following command at the project root:
 
 ```bash
 npm run specs:generate
-# Hoặc nếu không dùng package.json:
+# Or without package.json:
 npx --yes git+https://github.com/ndloc22/qa-specs-core-kit.git generate
 ```
 
-Tool chạy trên CPU (`~100 ms`) và sinh toàn bộ tri thức vào **`docs/specs/codebase/`**:
+The tool runs on local CPU (`~100 ms`) and writes all extracted specs into **`docs/specs/codebase/`**:
 
-| File sinh ra | AI Agent có được mở? | Vai trò |
+| Generated File | Can AI Agent Open? | Purpose |
 | :--- | :--- | :--- |
-| `ui_components.index.yaml` | **Được đọc / grep** | Tra từ khóa tiếng Việt/Anh không dấu (vd `datsan`, `duyetchi`) để lấy đúng tên Dialog |
-| `ui/<DialogName>.yaml` | **Chỉ mở file cần thiết** | Shard siêu nhẹ (~1–2 KB) chứa ID, label, type, required của riêng màn hình đó |
-| `backend_api_rules.yaml` | **Được đọc** | Biết trước API nào yêu cầu role nào (`@PreAuthorize`) và validate gì (`@Min`, `@Pattern`) |
-| `state_machine.yaml` | **Được đọc** | Biết luồng chuyển bước, role được duyệt, điều kiện nhánh từ `.bpmn` / `.json` / `.dsl` |
-| `extraction_metrics.json` | **Thống kê** | Ghi số lượng dialogs, Java files, workflows và tỷ lệ % token tiết kiệm được |
-| `ui_components.yaml` | **CẤM AI ĐỌC** | File gộp tổng rất nặng (chỉ giữ để tham chiếu/debug), Rule cấm AI mở file này |
+| `ui_components.index.yaml` | **Read / grep allowed** | Look up normalized ASCII keywords (e.g., `courtrentalfee`, `approve`) to locate the exact Dialog name |
+| `ui/<DialogName>.yaml` | **Open target shard only** | Lightweight shard (~1–2 KB) containing IDs, labels, types, and required flags for that screen only |
+| `backend_api_rules.yaml` | **Read allowed** | Lists API endpoints, role permissions (`@PreAuthorize`), and validation constraints (`@Min`, `@Pattern`) |
+| `state_machine.yaml` | **Read allowed** | Lists workflow steps, responsible roles, and transition conditions from `.bpmn` / `.json` / `.dsl` |
+| `extraction_metrics.json` | **Metrics only** | Records dialog, Java, and workflow counts plus estimated token savings percentage |
+| `ui_components.yaml` | **DO NOT READ (AI)** | Heavy monolithic archive kept for debugging/reference only; guardrails forbid AI from opening it |
 
-> **Khuyến nghị Git cho Team:**
-> - **Nên commit** thư mục `docs/specs/codebase/` và `.github/instructions/` lên Git của dự án (nhưng có thể chạy lại `npm run specs:generate` sau mỗi lần dev sửa UI/API).
-> - Khi `npm run specs:generate` chạy lại, tool tự động xóa các Shard cũ không còn dùng (`cleanShardDir`) để AI không đọc nhầm màn hình đã xóa.
+> **Git Best Practices for Teams:**
+> - **Commit** `docs/specs/codebase/` and `.github/instructions/` to your project repository (and re-run `npm run specs:generate` whenever developers modify UI or APIs).
+> - Each `npm run specs:generate` run automatically removes obsolete shards (`cleanShardDir`) so AI agents never read deleted screens.
 
 ---
 
-### Bước 5: Sử dụng khi viết & chạy Test Case với AI Agent
+### Step 5: Using Specs When Writing & Running Tests with AI Agents
 
-#### 5A. Prompt mẫu chuẩn để QA dùng hàng ngày (Copilot / Cursor / Antigravity)
-Khi có một Jira Ticket / Test Case viết bằng văn xuôi, hãy dán prompt sau cho AI Agent:
+#### 5A. Standard Daily Prompt for QA (Copilot / Cursor / Antigravity)
+When working from a Jira Ticket or plain-text Test Case, paste this prompt to your AI Agent:
 
 ```text
-Hãy tuân thủ `.github/instructions/run-playwright-code.instructions.md`.
-Thực hiện viết/chạy Playwright test cho kịch bản: "[DÁN MÔ TẢ TICKET HOẶC FILE TESTCASE.MD VÀO ĐÂY]".
+Follow `.github/instructions/run-playwright-code.instructions.md`.
+Write and run Playwright tests for this scenario: "[PASTE TICKET DESCRIPTION OR TESTCASE.MD HERE]".
 
-Quy tắc tra cứu bắt buộc:
-1. Chỉ tra từ khóa trong `docs/specs/codebase/ui_components.index.yaml` (`keywordMap`).
-2. Chỉ mở đúng file `docs/specs/codebase/ui/<DialogName>.yaml` khớp với từ khóa đó.
-3. Đọc thêm `docs/specs/codebase/backend_api_rules.yaml` và `docs/specs/codebase/state_machine.yaml` để kiểm tra đủ Negative cases và phân quyền Role.
-4. TUYỆT ĐỐI KHÔNG đọc `docs/specs/codebase/ui_components.yaml` tổng hay đi quét toàn bộ source code thô trong `src/`.
+Mandatory lookup rules:
+1. Search keywords only in `docs/specs/codebase/ui_components.index.yaml` (`keywordMap`).
+2. Open only the exact `docs/specs/codebase/ui/<DialogName>.yaml` file matching those keywords.
+3. Also read `docs/specs/codebase/backend_api_rules.yaml` and `docs/specs/codebase/state_machine.yaml` to cover Negative cases and Role Boundaries.
+4. NEVER read the monolithic `docs/specs/codebase/ui_components.yaml` or scan raw source code in `src/`.
 ```
 
-#### 5B. Cách dùng helper trong file test `.spec.ts` / `.spec.js`
-File `tests/helpers/specs-helper.js` (tự tạo lúc `init`) giúp code Playwright tự kiểm tra lại sự tồn tại của Shard ngay trong runtime:
+#### 5B. Using the Runtime Helper in `.spec.ts` / `.spec.js` Files
+`tests/helpers/specs-helper.js` (generated during `init`) lets Playwright tests verify shard metadata at runtime:
 
 ```javascript
 const { test, expect } = require('@playwright/test');
 const { resolveShardByKeywords } = require('../helpers/specs-helper');
 
-test('TC-01: Đặt sân giờ cao điểm', async ({ page }) => {
-  // Tra đúng 1 Shard qua giao điểm nhiều từ khóa thay vì đoán selector
-  const shard = resolveShardByKeywords(['datsan', 'pickleball']);
+test('TC-01: Peak-hour court booking', async ({ page }) => {
+  // Resolve exact shard via multi-keyword intersection instead of guessing selectors
+  const shard = resolveShardByKeywords(['courtrentalfee', 'pickleball']);
   expect(shard.name).toBe('CourtReserve');
 
-  // Thực thi Playwright theo ID đã được xác thực trong shard...
+  // Execute Playwright steps using verified IDs from the shard...
 });
 ```
 
 ---
 
-## 3. Mở Rộng Cho Dự Án Có Định Dạng File Đặc Thù (`custom-parser.js`)
+## 3. Extending for Proprietary File Formats (`custom-parser.js`)
 
-Nếu dự án của team có loại file mà 4 scanner mặc định chưa hỗ trợ (ví dụ: file UI `.vue`, file cấu hình workflow dạng DSL riêng, backend C# `.cs` `[Authorize]`, hoặc custom XML riêng):
+If your team's project uses file formats not covered by the 4 built-in scanners (e.g., `.vue` UI files, proprietary DSL workflows, C# `.cs` `[Authorize]` controllers, or custom XML):
 
-1. Khai báo `"customParser": "./custom-parser.js"` trong `qa-specs.config.json`.
-2. Tạo file `custom-parser.js` ngay ở gốc dự án theo khung sau:
+1. Set `"customParser": "./custom-parser.js"` in `qa-specs.config.json`.
+2. Create `custom-parser.js` at the project root using this contract:
 
 ```javascript
 /**
- * Chỉ cần đọc các file đặc thù của dự án bạn và trả về đúng 2 mảng dialogs / processes dưới đây.
- * Core sẽ tự lo việc đánh chỉ mục keywordMap, chia Shard YAML và tính metrics.
+ * Parse only your project-specific files and return dialogs / processes arrays below.
+ * The core kit automatically builds the keywordMap index, YAML shards, and metrics.
  */
 module.exports = async function parseCustomFiles(projectRoot, config) {
   return {
     dialogs: [
       // {
-      //   name: "TenManHinh",
-      //   module: "tenModule",
-      //   path: "src/views/TenManHinh.custom",
+      //   name: "ScreenName",
+      //   module: "moduleName",
+      //   path: "src/views/ScreenName.custom",
       //   componentCount: 1,
       //   components: [
-      //     { id: "saveBtn", type: "commandButton", tag: "button", label: "Lưu", required: false }
+      //     { id: "saveBtn", type: "commandButton", tag: "button", label: "Save", required: false }
       //   ]
       // }
     ],
     processes: [
       // {
-      //   name: "TenQuyTrinh",
+      //   name: "ApprovalProcess",
       //   format: "custom-dsl",
-      //   path: "processes/TenQuyTrinh.xml",
-      //   tasks: [{ id: "T1", type: "UserTask", name: "Duyệt yêu cầu", dialog: "TenManHinh", responsibleRole: "ADMIN" }],
+      //   path: "processes/ApprovalProcess.xml",
+      //   tasks: [{ id: "T1", type: "UserTask", name: "Approve request", dialog: "ScreenName", responsibleRole: "ADMIN" }],
       //   transitions: [],
       //   roles: ["ADMIN"]
       // }
@@ -193,35 +195,35 @@ module.exports = async function parseCustomFiles(projectRoot, config) {
 };
 ```
 
-> **Mẹo 30 giây (Nhờ AI viết hộ `custom-parser.js`):**  
-> Copy prompt này dán vào AI Agent trong repo dự án của team bạn:  
-> *"Hãy đọc mục 3 (`custom-parser.js`) trong `qa-specs-core-kit/README.md` và đọc 2 file mẫu thực tế của dự án [dán đường dẫn 1 file UI + 1 file Workflow/Backend đặc thù]. Viết giúp tôi file `custom-parser.js` bằng Node.js thuần trả về đúng schema `dialogs` và `processes`."*
+> **30-Second Tip (Ask AI to Generate `custom-parser.js`):**  
+> Paste this prompt into the AI Agent inside your team's repository:  
+> *"Read Section 3 (`custom-parser.js`) in `qa-specs-core-kit/README.md` and inspect 2 sample files from our repo [paste path to 1 UI file + 1 Workflow/Backend file]. Write a pure Node.js `custom-parser.js` returning the exact `dialogs` and `processes` schema."*
 
 ---
 
-## 4. Cách đo & chứng minh hiệu quả sau khi tích hợp
+## 4. Measuring & Proving Impact After Integration
 
-Sau khi chạy `npm run specs:generate`, mở file **`docs/specs/codebase/extraction_metrics.json`** để lấy số liệu báo cáo cho Tech Lead / PM:
-- **`rawEstimatedTokens` vs `avgShardTokens`**: Thấy ngay mức giảm context mỗi màn hình (thường giảm **95% – 99.5%** ở các app lớn).
-- **So sánh thực chiến trên `2–3` ticket phức tạp:** Đo số lần AI Agent phải chạy lại (rework) trước khi áp dụng Guardrails vs sau khi áp dụng `run-playwright-code.instructions.md` + Shards.
+After running `npm run specs:generate`, open **`docs/specs/codebase/extraction_metrics.json`** to pull metrics for your Tech Lead / PM:
+- **`rawEstimatedTokens` vs `avgShardTokens`**: Shows immediate per-screen context reduction (typically **95% – 99.5%** on large applications).
+- **Benchmark across `2–3` complex tickets:** Compare AI Agent rework/retry cycles before vs after enabling `run-playwright-code.instructions.md` + Shards.
 
 ---
 
-## 5. Xử lý lỗi nhanh khi tích hợp (Troubleshooting)
+## 5. Troubleshooting
 
-| Vấn đề gặp phải | Nguyên nhân & Cách xử lý |
+| Issue | Cause & Resolution |
 | :--- | :--- |
-| **Chạy `generate` ra `0 UI Dialogs`** | Mở `qa-specs.config.json` kiểm tra lại đường dẫn trong `uiDirs`; đảm bảo file HTML/XHTML có thẻ `<form>`, `data-ui-dialog`, hoặc `<p:` (với React cần bật `"enableReactScanner": true` và component có `data-testid` / `aria-label` / `<button>`). |
-| **Tra 1 từ khóa bị ra nhiều màn hình giống nhau** | Truyền nhiều từ khóa hơn để lấy **giao điểm** trong `resolveShardByKeywords(['tuKhoa1', 'tuKhoa2'])`. |
-| **File `.bpmn` không lên trong `state_machine.yaml`** | Kiểm tra file nằm trong thư mục khai báo ở `workflowDirs` và có thẻ `<bpmn:process>` hoặc `<process>`. |
-| **AI Agent vẫn tìm cách đọc cả thư mục `src/`** | Nhắc lại trong Prompt đoạn *"Tuân thủ `.github/instructions/run-playwright-code.instructions.md`, cấm đọc `ui_components.yaml` hoặc raw `src/`"*. |
+| **`generate` reports `0 UI Dialogs`** | Check paths in `uiDirs` inside `qa-specs.config.json`; verify HTML/XHTML files contain `<form>`, `data-ui-dialog`, or `<p:` (for React, set `"enableReactScanner": true` and ensure components include `data-testid`, `aria-label`, or `<button>`). |
+| **Single keyword returns multiple screens** | Pass multiple keywords to compute their **intersection**: `resolveShardByKeywords(['keyword1', 'keyword2'])`. |
+| **`.bpmn` file missing from `state_machine.yaml`** | Verify the file resides under `workflowDirs` and contains a `<bpmn:process>` or `<process>` tag. |
+| **AI Agent still tries to scan `src/`** | Reinforce in your prompt: *"Follow `.github/instructions/run-playwright-code.instructions.md`; never read `ui_components.yaml` or raw `src/`"*. |
 
 ---
 
-## 6. Kiểm tra chất lượng bộ Core Kit (Dành cho người bảo trì repo này)
+## 6. Core Kit Quality Verification (For Maintainers)
 
 ```bash
 npm install
 npm test
 ```
-Chạy kiểm thử tích hợp tại `test/smoke.test.js` (kiểm chứng `init` + `generate` trên cả HTML, React `.tsx`, Java Spring, BPMN `.bpmn` XML, `customParser` và `specs-helper.js`).
+Runs the integration smoke test at `test/smoke.test.js` (verifying `init` + `generate` across HTML, React `.tsx`, Java Spring, BPMN `.bpmn` XML, `customParser`, and `specs-helper.js`).

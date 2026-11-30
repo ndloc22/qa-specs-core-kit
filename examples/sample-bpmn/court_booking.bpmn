@@ -7,15 +7,15 @@
       <bpmn:lane id="Lane_Member" name="MEMBER" />
       <bpmn:lane id="Lane_Treasurer" name="TREASURER" />
     </bpmn:laneSet>
-    <bpmn:userTask id="Task_BookCourt" name="Chọn cụm sân và đặt cọc"
+    <bpmn:userTask id="Task_BookCourt" name="Select court cluster and pay deposit"
                    camunda:formKey="CourtBookingCalendar"
                    camunda:assignee="MEMBER" />
-    <bpmn:serviceTask id="Task_CheckConflict" name="Kiểm tra trùng lịch sân"
+    <bpmn:serviceTask id="Task_CheckConflict" name="Check court schedule conflict"
                       camunda:assignee="SYSTEM" />
-    <bpmn:userTask id="Task_RefundDeposit" name="Hoàn tiền cọc khi mưa"
+    <bpmn:userTask id="Task_RefundDeposit" name="Refund deposit on rainout"
                    camunda:formKey="CourtDepositRefundModal"
                    camunda:assignee="TREASURER" />
-    <bpmn:sequenceFlow id="Flow_Peak" name="Giờ cao điểm 17h-21h?" sourceRef="Task_BookCourt" targetRef="Task_CheckConflict">
+    <bpmn:sequenceFlow id="Flow_Peak" name="Peak hours 17:00-21:00?" sourceRef="Task_BookCourt" targetRef="Task_CheckConflict">
       <bpmn:conditionExpression>in.startHour &gt;= 17 &amp;&amp; in.startHour &lt;= 21</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
   </bpmn:process>

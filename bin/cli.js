@@ -52,15 +52,15 @@ function runInit() {
   }
 
   console.log('================================================================');
-  console.log(' qa-specs init · Tự động nhận diện cấu trúc dự án hoàn tất');
+  console.log(' qa-specs init · Project structure auto-detection complete');
   console.log('================================================================');
-  console.log('Phát hiện:', JSON.stringify(detectedSummary));
-  console.log('Đã tạo:    qa-specs.config.json');
-  if (addedInstr) console.log('Đã tạo:    .github/instructions/run-playwright-code.instructions.md');
-  if (addedHelper) console.log('Đã tạo:    tests/helpers/specs-helper.js');
-  if (addedScript) console.log('Đã thêm:   "specs:generate": "qa-specs generate" vào package.json');
+  console.log('Detected: ', JSON.stringify(detectedSummary));
+  console.log('Created:  qa-specs.config.json');
+  if (addedInstr) console.log('Created:  .github/instructions/run-playwright-code.instructions.md');
+  if (addedHelper) console.log('Created:  tests/helpers/specs-helper.js');
+  if (addedScript) console.log('Added:    "specs:generate": "qa-specs generate" to package.json');
   console.log('----------------------------------------------------------------');
-  console.log('Bước tiếp theo: chạy `npx qa-specs generate` (hoặc `npm run specs:generate`)');
+  console.log('Next step: run `npx qa-specs generate` (or `npm run specs:generate`)');
   console.log('================================================================');
 }
 

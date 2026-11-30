@@ -1,23 +1,23 @@
 ---
-description: "Playwright AI Testing Guardrails Template — Điền phần [PROJECT_SPECIFIC] theo ứng dụng của team."
+description: "Playwright AI Testing Guardrails Template — Fill in the [PROJECT_SPECIFIC] section for your team's application."
 ---
 
 # AI Playwright Operational Guardrails (Core + Project)
 
-## Core Guardrails (Giữ nguyên cho mọi dự án)
+## Core Guardrails (Keep for all projects)
 
-1. **Tận dụng 1 phiên đăng nhập duy nhất:** Bắt đầu từ URL đã xác thực hoặc `.auth/user.json`. Không mở tab mới mất cookie giữa chừng.
-2. **Không tự script qua SSO bên ngoài:** Nếu thấy chuyển về trang Login/SSO, dừng lại hoặc đăng nhập chuẩn trước khi tiếp tục.
-3. **Cấm chụp full-page accessibility snapshot / base64 screenshot ở mọi bước:** Chỉ khẳng định bằng locator cụ thể (`expect(locator).toBeVisible()`).
-4. **Dọn sạch dữ liệu sau khi test (`afterEach`/`beforeEach`)** để tránh làm bẩn môi trường dev/staging chung.
-5. **Ground Selector bằng Sharded Specs (`qa-specs generate`):**
-   - **Bước 1:** Tra từ khóa trong `docs/specs/codebase/ui_components.index.yaml` (`keywordMap`).
-   - **Bước 2:** Chỉ mở duy nhất `docs/specs/codebase/ui/<DialogName>.yaml` (~1–2 KB). **Cấm đọc** `ui_components.yaml` tổng hoặc quét raw `src/`!
-   - **Bước 3:** Kiểm tra `backend_api_rules.yaml` (`@PreAuthorize`, `@Min`, `@Pattern`) và `state_machine.yaml` (Role / Transitions) trước khi test Negative & Role Boundary.
+1. **Reuse a single authenticated session:** Start from the authenticated URL or `.auth/user.json`. Do not open new tabs that drop session cookies mid-flow.
+2. **Do not script past external SSO redirects:** If redirected to a Login/SSO page, pause or perform standard authentication before continuing.
+3. **Never take full-page accessibility snapshots or base64 screenshots on every step:** Assert with specific locators (e.g., `expect(locator).toBeVisible()`).
+4. **Clean up test data (`afterEach`/`beforeEach`)** to avoid polluting shared dev/staging environments.
+5. **Ground selectors with Sharded Specs (`qa-specs generate`):**
+   - **Step 1:** Look up keywords in `docs/specs/codebase/ui_components.index.yaml` (`keywordMap`).
+   - **Step 2:** Open only `docs/specs/codebase/ui/<DialogName>.yaml` (~1–2 KB). **Never read** the monolithic `ui_components.yaml` or scan raw `src/`!
+   - **Step 3:** Check `backend_api_rules.yaml` (`@PreAuthorize`, `@Min`, `@Pattern`) and `state_machine.yaml` (Roles / Transitions) before writing Negative & Role Boundary tests.
 
-## App-Specific Guardrails ([ĐIỀN THEO DỰ ÁN CỦA TEAM])
+## App-Specific Guardrails ([FILL IN FOR YOUR TEAM'S PROJECT])
 
-- **Login / Portal URL:** `[ĐIỀN URL, vd: http://localhost:3000 hoặc https://qa.company.local]`
-- **Nested iFrame (nếu có):** `[ĐIỀN TÊN IFRAME, vd: iframe[name="SidebarMenuFrame"] hoặc "Không dùng iFrame"]`
-- **Cơ chế chờ Async AJAX / Loading:** `[ĐIỀN SELECTOR SPINNER, vd: #ajaxLoadingOverlay hidden hoặc PrimeFaces.ajax.Queue.isEmpty()]`
-- **Bẫy beforeunload / Popup rời trang:** `[CÓ / KHÔNG — nếu có, gọi window.onbeforeunload = null trước khi điều hướng]`
+- **Login / Portal URL:** `[FILL IN URL, e.g. http://localhost:3000 or https://qa.company.local]`
+- **Nested iFrame (if any):** `[FILL IN IFRAME SELECTOR, e.g. iframe[name="SidebarMenuFrame"] or "No iFrame used"]`
+- **Async AJAX / Loading Wait Strategy:** `[FILL IN SPINNER SELECTOR, e.g. #ajaxLoadingOverlay hidden or PrimeFaces.ajax.Queue.isEmpty()]`
+- **beforeunload / Leave-Page Dialog Trap:** `[YES / NO — if yes, set window.onbeforeunload = null before navigating]`

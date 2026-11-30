@@ -6,7 +6,7 @@ const DEFAULT_SPECS_DIR = path.resolve(process.cwd(), 'docs/specs/codebase');
 
 /**
  * Resolves the exact UI Shard YAML matching all provided keywords from ui_components.index.yaml.
- * Mirrors Guardrail Rule 12 without reading monolithic specs or raw source files.
+ * Mirrors the Sharded Specs Guardrail without reading monolithic specs or raw source files.
  */
 function resolveShardByKeywords(keywords, specsDir = DEFAULT_SPECS_DIR) {
   const indexPath = path.join(specsDir, 'ui_components.index.yaml');
@@ -21,7 +21,7 @@ function resolveShardByKeywords(keywords, specsDir = DEFAULT_SPECS_DIR) {
   }
 
   if (!candidates || candidates.length === 0) {
-    throw new Error(`No shard matched keywords: ${keywords.join(', ')}`);
+    throw new Error(`No shard matched keywords: ${listInput.join(', ')}`);
   }
 
   const entry = idx.dialogs.find(d => d.name === candidates[0]);
